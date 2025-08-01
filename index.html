@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 상담 요약 리포트 - 상담이 끝나면, 기억은 흐릿해집니다</title>
+    <meta name="description" content="AI가 실시간 상담을 정확히 기록하고 요약해드립니다. 더 정확하게, 더 안전하게, 더 편리하게.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 0;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 120px 0 80px;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .hero .subtitle {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .hero .emoji-row {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        /* Section Styles */
+        .section {
+            padding: 80px 0;
+        }
+
+        .section-white {
+            background: white;
+        }
+
+        .section-gray {
+            background: #f8f9fa;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #333;
+        }
+
+        .section-subtitle {
+            font-size: 1.25rem;
+            text-align: center;
+            margin-bottom: 4rem;
+            color: #666;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Problem Section */
+        .problem-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .problem-question {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #e74c3c;
+            margin-bottom: 1.5rem;
+        }
+
+        .problem-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        /* Solution Section */
+        .solution-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .solution-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .solution-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .solution-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .solution-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .solution-desc {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .workflow {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 3rem;
+        }
+
+        .workflow-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 1rem;
+        }
+
+        .step-text {
+            font-weight: 500;
+        }
+
+        .arrow {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin: 0 1rem;
+        }
+
+        /* Use Case Section */
+        .usecase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .usecase-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .usecase-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .usecase-desc {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .testimonial {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            font-style: italic;
+            color: #555;
+            border-left: 4px solid #667eea;
+        }
+
+        .testimonial-author {
+            margin-top: 1rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        /* CTA Section */
+        .cta {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .cta h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .cta p {
+            font-size: 1.25rem;
+            margin-bottom: 3rem;
+            opacity: 0.9;
+        }
+
+        .email-form {
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+
+        .form-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-primary {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Footer */
+        .footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero .subtitle {
+                font-size: 1.1rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .problem-card,
+            .workflow {
+                padding: 2rem;
+            }
+
+            .workflow-steps {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .workflow-step {
+                margin-bottom: 1rem;
+            }
+
+            .arrow {
+                transform: rotate(90deg);
+                margin: 0.5rem 0;
+            }
+
+            .solution-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .usecase-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cta h2 {
+                font-size: 2rem;
+            }
+
+            .email-form {
+                margin: 0 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .hero {
+                padding: 100px 0 60px;
+            }
+
+            .section {
+                padding: 60px 0;
+            }
+
+            .problem-card,
+            .workflow {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">AI 상담 리포트</div>
+        </div>
+    </header>
+
+    <!-- Hero Section - A: Attention -->
+    <section class="hero">
+        <div class="container">
+            <h1>상담이 끝나면, 기억은 흐릿해집니다.<br>AI는 그것까지 기록합니다.</h1>
+            <p class="subtitle">말로 주고받은 금융 상담, 이제 AI가 요약해드립니다.<br>더 정확하게, 더 안전하게, 더 편리하게.</p>
+            <div class="emoji-row">🎙️ 📝 🤖 🔒 💼</div>
+        </div>
+    </section>
+
+    <!-- Problem Section - I: Interest -->
+    <section class="section section-white">
+        <div class="container">
+            <h2 class="section-title">지난주에 은행에서 상담한 내용, 정확히 기억나시나요?</h2>
+            <div class="problem-card">
+                <p class="problem-question">많은 고객이 상담 내용을 제대로 기록하지 못해,<br>중복 문의, 잘못된 판단, 사후 관리의 어려움을 겪습니다.</p>
+                <p class="problem-text">은행 입장에서도 상담 기록이 수기로 남거나 간략한 전산 입력에 그쳐,<br>불완전판매 논란과 민원 대응 리스크에 노출됩니다.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Section - D: Desire -->
+    <section class="section section-gray">
+        <div class="container">
+            <h2 class="section-title">AI 상담 요약 리포트, 이렇게 작동합니다</h2>
+            
+            <div class="workflow">
+                <div class="workflow-steps">
+                    <div class="workflow-step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">실시간 상담 음성</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="workflow-step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">STT 전환</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="workflow-step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">AI 요약</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="workflow-step">
+                        <div class="step-number">4</div>
+                        <div class="step-text">고객 맞춤 리포트</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="solution-grid">
+                <div class="solution-card">
+                    <div class="solution-icon">🎙</div>
+                    <h3 class="solution-title">STT 자동 기록</h3>
+                    <p class="solution-desc">실시간 상담 음성을 정확히 텍스트로 전환</p>
+                </div>
+                <div class="solution-card">
+                    <div class="solution-icon">📑</div>
+                    <h3 class="solution-title">AI 상담 요약</h3>
+                    <p class="solution-desc">핵심만 뽑아 고객 이해도를 높이는 요약 리포트</p>
+                </div>
+                <div class="solution-card">
+                    <div class="solution-icon">🔗</div>
+                    <h3 class="solution-title">블록체인 저장</h3>
+                    <p class="solution-desc">상담 내용 위·변조 불가, 민원 대응 자료로 활용 가능</p>
+                </div>
+                <div class="solution-card">
+                    <div class="solution-icon">🧠</div>
+                    <h3 class="solution-title">개인화 콘텐츠</h3>
+                    <p class="solution-desc">관심 상품, 리스크 요소 등을 분석해 맞춤 제안</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Use Case Section - D: 예시/후기 -->
+    <section class="section section-white">
+        <div class="container">
+            <h2 class="section-title">이런 고객에게 특히 효과적입니다</h2>
+            <div class="usecase-grid">
+                <div class="usecase-card">
+                    <h3 class="usecase-title">✅ 투자 상담 후에도 내용이 헷갈리는 직장인 고객</h3>
+                    <p class="usecase-desc">복잡한 투자 상담 내용을 AI가 이해하기 쉽게 요약해드립니다.</p>
+                    <div class="testimonial">
+                        "지난 상담 리포트를 다시 보면서, 투자 결정을 훨씬 쉽게 할 수 있었어요."
+                        <div class="testimonial-author">– 40대 직장인 고객, 증권 PB 상담 후</div>
+                    </div>
+                </div>
+                <div class="usecase-card">
+                    <h3 class="usecase-title">✅ 세무/대출 상담 후 증빙이 필요한 자영업자 고객</h3>
+                    <p class="usecase-desc">중요한 상담 내용을 블록체인에 안전하게 보관합니다.</p>
+                    <div class="testimonial">
+                        "민원 발생 시, 정확한 상담 내용을 증거로 제출할 수 있어 안심입니다."
+                        <div class="testimonial-author">– 지점장, 불완전판매 대응 사례</div>
+                    </div>
+                </div>
+                <div class="usecase-card">
+                    <h3 class="usecase-title">✅ 상담 이력을 기반으로 후속 관리를 원하는 PB/VIP 고객</h3>
+                    <p class="usecase-desc">개인화된 상담 이력을 바탕으로 맞춤형 서비스를 제공합니다.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section - A: Call to Action -->
+    <section class="section cta">
+        <div class="container">
+            <h2>지금 알림 신청하고, 베타 테스트 기회 받기</h2>
+            <p>당신의 상담 경험이 어떻게 바뀌는지,<br>직접 확인해보세요.</p>
+            
+            <div class="email-form">
+                <form action="https://formspree.io/f/xwpqqjqk" method="POST">
+                    <div class="form-group">
+                        <input type="email" name="email" class="form-input" placeholder="이메일 주소를 입력해주세요" required>
+                    </div>
+                    <button type="submit" class="btn-primary">상담 리포트 베타 신청하기</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 AI 상담 리포트. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html> 
